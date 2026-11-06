@@ -1,0 +1,37 @@
+{# expects: l (listing row), item_max (float|None), show_item (bool) #}
+{% set t = (l.price + (l.shipping or 0)) if l.price is not none else none %}
+<div class="listing status-{{ l.status }}" data-id="{{ l.id }}">
+  <a class="l-img" href="{{ l.url }}" target="_blank" rel="noopener">
+    {% if l.image_url %}<img src="{{ l.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% else %}<span class="noimg">?</span>{% endif %}
+  </a>
+  <div class="l-main">
+    {% if show_item %}<a class="l-item" href="/items/{{ l.item_id }}">{{ l.item_name }}</a>{% endif %}
+    <a class="l-title" href="{{ l.url }}" target="_blank" rel="noopener">{{ l.title }}</a>
+    <div class="l-meta">
+      <span class="src src-{{ l.source }}">{{ SOURCES[l.source].label if l.source in SOURCES else l.source }}</span>
+      <span class="cond cond-{{ l.cond_class }}">{{ l.condition if l.source == 'bestbuy' and l.cond_class == 'open_box' else COND_LABELS.get(l.cond_class, '?') }}</span>
+      {% if l.seller.startswith('Marketplace') %}<span class="seller market" title="Not sold by Best Buy itself">{{ l.seller }}</span>
+      {% elif l.source == 'bestbuy' %}<span class="seller bby">Sold by Best Buy</span>{% endif %}
+      {% if l.condition and l.source != 'bestbuy' %}<span>{{ l.condition }}</span>{% endif %}
+      {% if l.ends_at %}<span>{{ l.ends_at | ends_in }}</span>{% endif %}
+      <span title="How closely the title matches your item">match {{ l.score }}%</span>
+      <span>found {{ l.first_seen | ago }}</span>
+      {% if l.status == 'new' %}<span class="badge new inline">new</span>{% endif %}
+      {% if l.status == 'watching' %}<span class="badge watch inline">watching</span>{% endif %}
+      {% if l.status == 'bought' %}<span class="badge bought inline">bought</span>{% endif %}
+    </div>
+  </div>
+  <div class="l-price">
+    <div class="price {{ 'under' if item_max and t is not none and t <= item_max }}">{{ t | money if t is not none else '—' }}</div>
+    <div class="muted small">
+      {% if l.shipping %}incl. {{ l.shipping | money }} ship{% elif l.shipping == 0 %}free ship{% else %}{{ SOURCES[l.source].ship_note if l.source in SOURCES else '+ shipping' }}{% endif %}
+    </div>
+    {% if l.first_price and l.price and l.price < l.first_price %}<div class="drop small">↓ from {{ l.first_price | money }}</div>{% endif %}
+  </div>
+  <div class="l-actions">
+    <button class="act" data-status="watching" title="Keep an eye on it">★</button>
+    <button class="act" data-status="seen" title="Mark seen">✓</button>
+    <button class="act" data-status="dismissed" title="Not my item, hide it">✕</button>
+    <button class="act" data-status="bought" title="I bought it">$</button>
+  </div>
+</div>

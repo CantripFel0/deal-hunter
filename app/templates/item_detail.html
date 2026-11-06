@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} · Deal Hunter{% endblock %}
+{% block content %}
+<a class="back" href="/">← Watchlist</a>
+<section class="item-head">
+  <div class="item-photo">
+    {% if item.photo %}<img src="/uploads/{{ item.photo }}" alt="">{% else %}<span class="noimg big">{{ item.name[:1] }}</span>{% endif %}
+  </div>
+  <div class="item-info">
+    <span class="chip">{{ item.category }}</span>{% if not item.active %} <span class="chip warn">Paused</span>{% endif %}
+    <h1>{{ item.name }}</h1>
+    <dl class="facts">
+      <dt>Condition</dt><dd>{{ COND_PREFS.get(item.condition_pref, 'Any') }}</dd>
+      {% if item.max_price %}<dt>Target</dt><dd>≤ {{ item.max_price | money }} incl. shipping</dd>{% endif %}
+      <dt>Searching</dt><dd>{% for t in (item.search_terms or item.name).splitlines() if t.strip() %}<span class="term">{{ t }}</span>{% endfor %}</dd>
+      {% if item.include_words %}<dt>Must have</dt><dd>{{ item.include_words.splitlines() | join(' · ') }}</dd>{% endif %}
+      {% if item.exclude_words %}<dt>Ignoring</dt><dd>{{ item.exclude_words }}</dd>{% endif %}
+      {% if item.identifiers %}<dt>IDs</dt><dd>{{ item.identifiers }}</dd>{% endif %}
+      <dt>Sources</dt><dd>{% for s in item.sources.split(',') if s in SOURCES %}<span class="src src-{{ s }}">{{ SOURCES[s].label }}</span> {% endfor %}</dd>
+      <dt>Checked</dt><dd>{{ item.last_checked | ago }}</dd>
+    </dl>
+    {% if item.notes %}<p class="notes">{{ item.notes }}</p>{% endif %}
+    <div class="row-btns">
+      <form method="post" action="/items/{{ item.id }}/check"><button class="btn primary" {{ 'disabled' if running }}>Check this item now</button></form>
+      <a class="btn" href="/items/{{ item.id }}/edit">Edit</a>
+    </div>
+  </div>
+  {% if chart %}
+  <div class="chart">
+    <div class="muted small">Best price over time</div>
+    <svg viewBox="0 0 {{ chart.w }} {{ chart.h }}" preserveAspectRatio="none" role="img" aria-label="Best price history">
+      <polyline points="{{ chart.points }}" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+      <circle cx="{{ chart.last[0] }}" cy="{{ chart.last[1] }}" r="4" fill="var(--accent)"/>
+    </svg>
+    <div class="chart-foot muted small"><span>{{ chart.first_at }}</span><span>low {{ chart.lo | money }} · high {{ chart.hi | money }} · now {{ chart.now | money }}</span><span>{{ chart.last_at }}</span></div>
+  </div>
+  {% endif %}
+</section>
+
+<div class="section-head">
+  <div class="tabs">
+    <a href="?show=matches" class="{{ 'on' if show == 'matches' }}">Matches <span class="count">{{ counts.matches or 0 }}</span></a>
+    <a href="?show=weak" class="{{ 'on' if show == 'weak' }}" title="Found by the search but the title doesn't match well">Weak matches <span class="count">{{ counts.weak or 0 }}</span></a>
+    <a href="?show=dismissed" class="{{ 'on' if show == 'dismissed' }}">Dismissed <span class="count">{{ counts.dismissed or 0 }}</span></a>
+  </div>
+  <form method="post" action="/feed/mark-seen"><input type="hidden" name="item_id" value="{{ item.id }}"><button class="btn small-btn">Mark all seen</button></form>
+</div>
+
+{% if not rows %}
+<div class="empty">
+  {% if item.last_checked %}<p>No {{ 'matching' if show == 'matches' else show }} listings right now{{ ' that fit "' ~ COND_PREFS[item.condition_pref] ~ '"' if item.condition_pref != 'any' }}. It'll keep looking.</p>
+  {% else %}<p>Not checked yet. Hit <b>Check this item now</b> or wait for the next scheduled run.</p>{% endif %}
+</div>
+{% endif %}
+<div class="listings">
+{% for l in rows %}
+  {% set item_max = item.max_price %}{% set show_item = false %}
+  {% include "_listing_row.html" %}
+{% endfor %}
+</div>
+
+<details class="elsewhere">
+  <summary>Search elsewhere <span class="muted small">(sites that aren't checked automatically)</span></summary>
+  <div class="elsewhere-grid">
+  {% for site in elsewhere %}
+    <div><b>{{ site.label }}</b>
+      {% for ln in site.links %}<a href="{{ ln.url }}" target="_blank" rel="noopener">{{ ln.term }}</a>{% endfor %}
+    </div>
+  {% endfor %}
+  </div>
+</details>
+{% endblock %}

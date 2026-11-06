@@ -1,0 +1,14 @@
+[Unit]
+Description=Deal Hunter (resale deal watcher)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=dealhunter
+WorkingDirectory=/opt/deal-hunter
+ExecStart=/opt/deal-hunter/.venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8765
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

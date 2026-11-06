@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Deal Hunter{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='14' cy='14' r='9' fill='none' stroke='%23d9622b' stroke-width='4'/><path d='M21 21l7 7' stroke='%23d9622b' stroke-width='4' stroke-linecap='round'/></svg>">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M21 21l7 7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+    Deal Hunter
+  </a>
+  <nav>
+    <a href="/" class="{{ 'on' if request.url.path == '/' }}">Watchlist</a>
+    <a href="/feed" class="{{ 'on' if request.url.path == '/feed' }}">New finds{% if new_total %} <span class="pill">{{ new_total }}</span>{% endif %}</a>
+    <a href="/runs" class="{{ 'on' if request.url.path == '/runs' }}">Run log</a>
+    <a href="/settings" class="{{ 'on' if request.url.path == '/settings' }}">Settings</a>
+  </nav>
+  <div class="runbox">
+    <span class="muted small" id="run-status" data-running="{{ 1 if running else 0 }}">
+      {% if running %}<span class="spinner"></span> Checking…
+      {% elif last_run %}Checked {{ last_run.started | ago }}{% else %}Never checked{% endif %}
+      {% if next_run and not running %} · next {{ next_run }}{% endif %}
+    </span>
+    <form method="post" action="/check"><button class="btn primary" {{ 'disabled' if running }}>Check now</button></form>
+  </div>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

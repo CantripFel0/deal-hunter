@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Watchlist</h1>
+    <p class="muted">{{ items|length }} item{{ '' if items|length == 1 else 's' }} being hunted</p>
+  </div>
+  <a class="btn primary" href="/items/new">+ Add item</a>
+</div>
+
+{% if not items %}
+<div class="empty">
+  <h2>Nothing on the list yet</h2>
+  <p>Add the first thing you're hunting for. Give it a name, a photo, and the words a seller might use, including the Japanese title if it has one.</p>
+  <a class="btn primary" href="/items/new">+ Add your first item</a>
+</div>
+{% endif %}
+
+<div class="grid">
+{% for it in items %}
+  {% set b = best.get(it.id) %}
+  <a class="card {{ 'inactive' if not it.active }}" href="/items/{{ it.id }}">
+    <div class="thumb">
+      {% if it.photo %}<img src="/uploads/{{ it.photo }}" alt="">{% else %}<span class="noimg">{{ it.name[:1] }}</span>{% endif %}
+      {% if it.new_count %}<span class="badge new">{{ it.new_count }} new</span>{% endif %}
+      {% if not it.active %}<span class="badge paused">Paused</span>{% endif %}
+    </div>
+    <div class="card-body">
+      <span class="chip">{{ it.category }}</span>
+      <h3>{{ it.name }}</h3>
+      {% if b %}
+        <div class="price-row">
+          <span class="price {{ 'under' if it.max_price and b.total <= it.max_price }}">{{ b.total | money }}</span>
+          <span class="muted small">best on {{ SOURCES[b.source].label if b.source in SOURCES else b.source }}</span>
+        </div>
+      {% else %}
+        <div class="price-row"><span class="muted">No matches yet</span></div>
+      {% endif %}
+      <div class="muted small">
+        {% if it.max_price %}Target ≤ {{ it.max_price | money }} · {% endif %}{{ it.match_count }} match{{ '' if it.match_count == 1 else 'es' }} · checked {{ it.last_checked | ago }}
+      </div>
+    </div>
+  </a>
+{% endfor %}
+</div>
+{% endblock %}

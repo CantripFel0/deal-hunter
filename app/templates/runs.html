@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Run log · Deal Hunter{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Run log</h1><p class="muted">Every check, scheduled or manual.</p></div></div>
+{% if not runs %}<div class="empty"><p>No checks have run yet.</p></div>{% endif %}
+<table class="table">
+  <thead><tr><th>When</th><th>Trigger</th><th>Items</th><th>Matches seen</th><th>New alerts</th><th>Took</th><th>Problems</th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+    <tr>
+      <td title="{{ r.started }}">{{ r.started[:16].replace('T', ' ') }}</td>
+      <td>{{ r.trigger }}</td>
+      <td>{{ r.checked }}</td>
+      <td>{{ r.found }}</td>
+      <td>{% if r.new_count %}<b class="accent">{{ r.new_count }}</b>{% else %}0{% endif %}</td>
+      <td>{% if r.finished %}{{ r | took }}{% else %}<span class="spinner"></span> running{% endif %}</td>
+      <td class="errors">{% if r.errors %}{% for e in r.errors.splitlines() %}<div>{{ e }}</div>{% endfor %}{% else %}<span class="muted">—</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

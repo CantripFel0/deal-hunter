@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}New finds · Deal Hunter{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ {'new': 'New finds', 'watching': 'Watching', 'all': 'All matches'}[show] if show in ['new','watching','all'] else 'New finds' }}</h1>
+    <p class="muted">Listings that match your items, newest first.</p>
+  </div>
+  {% if show == 'new' and rows %}
+  <form method="post" action="/feed/mark-seen"><button class="btn">Mark all seen</button></form>
+  {% endif %}
+</div>
+<div class="tabs">
+  <a href="/feed?show=new" class="{{ 'on' if show == 'new' }}">New</a>
+  <a href="/feed?show=watching" class="{{ 'on' if show == 'watching' }}">Watching</a>
+  <a href="/feed?show=all" class="{{ 'on' if show == 'all' }}">All</a>
+</div>
+{% if not rows %}
+  <div class="empty"><p>{% if show == 'new' %}Nothing new since you last looked.{% else %}Nothing here yet.{% endif %}</p></div>
+{% endif %}
+<div class="listings">
+{% for l in rows %}
+  {% set item_max = l.max_price %}{% set show_item = true %}
+  {% include "_listing_row.html" %}
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Settings · Deal Hunter{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Settings</h1></div></div>
+{% if msg %}<div class="flash">{{ msg }}</div>{% endif %}
+
+<form class="form settings" method="post" action="/settings">
+  <section>
+    <h2>Schedule</h2>
+    <label>Check times <span class="muted">(24h, comma separated)</span>
+      <input name="schedule_times" value="{{ s.schedule_times }}" placeholder="08:00,20:00">
+    </label>
+    <p class="hint">Times follow the server's clock. Changes apply right away.</p>
+    <label>Minimum match score <span class="muted">(0–100; lower shows more, but also more junk)</span>
+      <input name="min_score" type="number" min="0" max="100" value="{{ s.min_score }}">
+    </label>
+  </section>
+
+  <h2 class="group-head">Sites &amp; accounts</h2>
+  {% for key, src in SOURCES.items() %}
+  <section id="src-{{ key }}">
+    <div class="src-head">
+      <h2><span class="src src-{{ key }}">{{ src.label }}</span></h2>
+      {% set ready = src.configured(s)[0] %}
+      <span class="small {{ 'ok' if ready else 'muted' }}">{{ '● ready' if ready else '○ needs setup' }}</span>
+    </div>
+    <p class="hint">{{ src.setup_html | safe }}</p>
+    {% for f in src.fields %}
+      <label>{{ f.label }}
+        {% if f.secret %}
+          <input name="{{ f.key }}" type="password" autocomplete="off" placeholder="{{ '•••••••• saved (leave blank to keep)' if s.get(f.key) else f.placeholder }}">
+          {% if s.get(f.key) %}<span class="check small"><input type="checkbox" name="clear_{{ f.key }}" value="1"> remove saved value</span>{% endif %}
+        {% else %}
+          <input name="{{ f.key }}" value="{{ s.get(f.key, '') }}" autocomplete="off" placeholder="{{ f.placeholder }}">
+        {% endif %}
+      </label>
+    {% endfor %}
+    <button class="btn small-btn" formaction="/settings/test/{{ key }}" formmethod="post" type="submit" title="Saves this page, then tries the connection">Test {{ src.label }}</button>
+  </section>
+  {% endfor %}
+
+  <section>
+    <h2>Phone notifications (ntfy)</h2>
+    <p class="hint">Free. Install the <b>ntfy</b> app, tap +, and subscribe to a topic name only you know (e.g. <code>dealhunter-x7k2q</code>). Anyone who guesses the name can read it, so make it random.</p>
+    <label>Topic<input name="ntfy_topic" value="{{ s.ntfy_topic }}" placeholder="dealhunter-something-random"></label>
+    <label>Server<input name="ntfy_server" value="{{ s.ntfy_server }}"></label>
+  </section>
+
+  <div class="row-btns"><button class="btn primary">Save settings</button></div>
+</form>
+
+<div class="row-btns tests">
+  <form method="post" action="/settings/test-ntfy"><button class="btn">Send test notification</button></form>
+</div>
+{% endblock %}
